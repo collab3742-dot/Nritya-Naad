@@ -1,7 +1,7 @@
 import { useParams, Link } from "react-router-dom";
 import features from "../data/features.json";
 import Navbar from "../components/Navbar";
-import UserStories from "../components/UserStories";
+
 const FEATURE_THEMES = {
   mudra:      { color: "#C2185B", bg: "rgba(194,24,91,0.08)", gradient: "linear-gradient(135deg, #C2185B, #880E4F)", icon: "🤲" },
   gallery:    { color: "#00897B", bg: "rgba(0,137,123,0.08)", gradient: "linear-gradient(135deg, #00897B, #004D40)", icon: "🖼️" },
@@ -25,37 +25,39 @@ export default function FeaturePage() {
   const { id } = useParams();
   const feature = features.find((f) => f.id === id);
   const theme = FEATURE_THEMES[id] || FEATURE_THEMES.mudra;
-  const [academies, setAcademies] = useState([]);
-const [form, setForm] = useState({
-  name: "",
-  location: "",
-  fees: "",
-  offerings: "",
-});
+  // Quiz State
+const quizQuestions = [
+  {
+    question: "Which dance form originated in Tamil Nadu?",
+    options: ["Kathak", "Bharatanatyam", "Odissi", "Manipuri"],
+    answer: "Bharatanatyam",
+  },
+  {
+    question: "What does 'Taal' represent in music?",
+    options: ["Melody", "Rhythm", "Pitch", "Expression"],
+    answer: "Rhythm",
+  },
+  {
+    question: "Which instrument is commonly used in classical dance?",
+    options: ["Guitar", "Tabla", "Violin", "Flute"],
+    answer: "Tabla",
+  },
+];
 
-const handleChange = (e) => {
-  setForm({ ...form, [e.target.name]: e.target.value });
-};
+const [currentQ, setCurrentQ] = useState(0);
+const [score, setScore] = useState(0);
+const [showScore, setShowScore] = useState(false);
+const handleAnswer = (option) => {
+  if (option === quizQuestions[currentQ].answer) {
+    setScore(score + 1);
+  }
 
-const handleSubmit = (e) => {
-  e.preventDefault();
-
-  if (!form.name || !form.location) return;
-
-  setAcademies([...academies, form]);
-
-  setForm({
-    name: "",
-    location: "",
-    fees: "",
-    offerings: "",
-  });
-};
-const inputStyle = {
-  padding: "10px",
-  borderRadius: "10px",
-  border: "1px solid #ccc",
-  outline: "none",
+  const nextQ = currentQ + 1;
+  if (nextQ < quizQuestions.length) {
+    setCurrentQ(nextQ);
+  } else {
+    setShowScore(true);
+  }
 };
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
@@ -137,103 +139,88 @@ const inputStyle = {
         {/* Implementation area */}
         <div style={{
   borderRadius: "24px",
-  padding: "40px",
+  padding: "60px 40px",
   border: `2px dashed ${theme.color}40`,
   background: theme.bg,
+  textAlign: "center",
 }}>
 
-  {/* FORM */}
-  <h2 style={{
-    fontSize: "20px",
-    marginBottom: "20px",
-    color: theme.color,
-    fontWeight: "600"
-  }}>
-    Add Academy
-  </h2>
+  <div style={{ fontSize: "40px", marginBottom: "20px" }}>❓</div>
 
-  <form onSubmit={handleSubmit} style={{ marginBottom: "40px" }}>
-    <div style={{ display: "grid", gap: "12px" }}>
-      <input
-        type="text"
-        name="name"
-        placeholder="Academy Name"
-        value={form.name}
-        onChange={handleChange}
-        style={inputStyle}
-      />
-
-      <input
-        type="text"
-        name="location"
-        placeholder="Location"
-        value={form.location}
-        onChange={handleChange}
-        style={inputStyle}
-      />
-
-      <input
-        type="text"
-        name="fees"
-        placeholder="Fees"
-        value={form.fees}
-        onChange={handleChange}
-        style={inputStyle}
-      />
-
-      <input
-        type="text"
-        name="offerings"
-        placeholder="Offerings (e.g. Bharatanatyam, Kathak)"
-        value={form.offerings}
-        onChange={handleChange}
-        style={inputStyle}
-      />
-
-      <button type="submit" style={{
-        padding: "10px",
-        background: theme.color,
-        color: "#fff",
-        border: "none",
-        borderRadius: "10px",
-        cursor: "pointer",
-        fontWeight: "500"
+  {!showScore ? (
+    <>
+      <h2 style={{
+        fontFamily: "'Playfair Display', serif",
+        fontSize: "20px",
+        color: theme.color,
+        marginBottom: "20px",
       }}>
-        Add Academy
-      </button>
-    </div>
-  </form>
+        Question {currentQ + 1} / {quizQuestions.length}
+      </h2>
 
-  {/* LIST VIEW */}
-  <h2 style={{
-    fontSize: "20px",
-    marginBottom: "20px",
-    color: theme.color,
-    fontWeight: "600"
-  }}>
-    Academy Listings
-  </h2>
-
-  <div style={{
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
-    gap: "20px"
-  }}>
-    {academies.map((academy, index) => (
-      <div key={index} style={{
-        background: "#fff",
-        borderRadius: "16px",
-        padding: "20px",
-        border: "1px solid rgba(0,0,0,0.05)",
-        boxShadow: "0 4px 10px rgba(0,0,0,0.05)"
+      <p style={{
+        fontSize: "16px",
+        marginBottom: "24px",
+        color: "#5D3A1A"
       }}>
-        <h3 style={{ color: theme.color }}>{academy.name}</h3>
-        <p><strong>📍</strong> {academy.location}</p>
-        <p><strong>💰</strong> {academy.fees}</p>
-        <p><strong>🎭</strong> {academy.offerings}</p>
+        {quizQuestions[currentQ].question}
+      </p>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+        {quizQuestions[currentQ].options.map((opt, index) => (
+          <button
+            key={index}
+            onClick={() => handleAnswer(opt)}
+            style={{
+              padding: "12px",
+              borderRadius: "12px",
+              border: `1px solid ${theme.color}`,
+              background: "#fff",
+              cursor: "pointer",
+              fontSize: "14px",
+              transition: "0.2s",
+            }}
+          >
+            {opt}
+          </button>
+        ))}
       </div>
-    ))}
-  </div>
+    </>
+  ) : (
+    <>
+      <h2 style={{
+        fontFamily: "'Playfair Display', serif",
+        fontSize: "24px",
+        color: theme.color,
+        marginBottom: "12px",
+      }}>
+        🎉 Quiz Completed!
+      </h2>
+
+      <p style={{ fontSize: "16px", color: "#5D3A1A" }}>
+        Your Score: <strong>{score} / {quizQuestions.length}</strong>
+      </p>
+
+      <button
+        onClick={() => {
+          setCurrentQ(0);
+          setScore(0);
+          setShowScore(false);
+        }}
+        style={{
+          marginTop: "20px",
+          padding: "10px 20px",
+          borderRadius: "12px",
+          border: "none",
+          background: theme.color,
+          color: "#fff",
+          cursor: "pointer",
+        }}
+      >
+        Restart Quiz
+      </button>
+    </>
+  )}
 
 </div>
 
